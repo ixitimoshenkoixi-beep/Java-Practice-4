@@ -18,26 +18,46 @@ public class Clothes {
     private boolean available;
 
     /**
-     * Створює об'єкт одягу.
+     * Створює об'єкт одягу з перевіркою параметрів.
      *
      * @param name назва одягу
      * @param type тип одягу
      * @param size розмір
      * @param price ціна
      * @param color колір
+     * @param brand бренд
+     * @param material матеріал
+     * @param quantity кількість
+     * @param available наявність товару
+     * @throws IllegalArgumentException якщо дані некоректні
      */
     public Clothes(String name, String type, String size,
                    double price, String color, String brand,
                    String material, int quantity, boolean available) {
-        this.name = name;
-        this.type = type;
-        this.size = size;
-        this.price = price;
-        this.color = color;
-        this.brand = brand;
-        this.material = material;
-        this.quantity = quantity;
-        this.available = available;
+        setName(name);
+        setType(type);
+        setSize(size);
+        setPrice(price);
+        setColor(color);
+        setBrand(brand);
+        setMaterial(material);
+        setQuantity(quantity);
+        setAvailable(available);
+    }
+
+    /**
+     * Перевіряє текстове значення.
+     *
+     * @param value текстове значення
+     * @param field назва поля
+     * @throws IllegalArgumentException якщо рядок порожній або null
+     */
+    private void validateText(String value, String field) {
+        if (value == null || value.trim().isEmpty()) {
+            throw new IllegalArgumentException(
+                    field + " не може бути порожнім."
+            );
+        }
     }
 
     /** @return назва одягу */
@@ -50,7 +70,8 @@ public class Clothes {
      * @param name назва
      */
     public void setName(String name) {
-        this.name = name;
+        validateText(name, "Назва");
+        this.name = name.trim();
     }
 
     /** @return тип одягу */
@@ -63,7 +84,8 @@ public class Clothes {
      * @param type тип
      */
     public void setType(String type) {
-        this.type = type;
+        validateText(type, "Тип");
+        this.type = type.trim();
     }
 
     /** @return розмір одягу */
@@ -76,7 +98,8 @@ public class Clothes {
      * @param size розмір
      */
     public void setSize(String size) {
-        this.size = size;
+        validateText(size, "Розмір");
+        this.size = size.trim();
     }
 
     /** @return ціна одягу */
@@ -90,6 +113,11 @@ public class Clothes {
      * @throws IllegalArgumentException якщо ціна не додатна
      */
     public void setPrice(double price) {
+        if (!Double.isFinite(price) || price <= 0) {
+            throw new IllegalArgumentException(
+                    "Ціна повинна бути додатним числом."
+            );
+        }
         this.price = price;
     }
 
@@ -103,7 +131,68 @@ public class Clothes {
      * @param color колір
      */
     public void setColor(String color) {
-        this.color = color;
+        validateText(color, "Колір");
+        this.color = color.trim();
+    }
+
+    /** @return бренд одягу */
+    public String getBrand() {
+        return brand;
+    }
+
+    /**
+     * Встановлює бренд одягу.
+     * @param brand бренд
+     */
+    public void setBrand(String brand) {
+        validateText(brand, "Бренд");
+        this.brand = brand.trim();
+    }
+
+    /** @return матеріал одягу */
+    public String getMaterial() {
+        return material;
+    }
+
+    /**
+     * Встановлює матеріал одягу.
+     * @param material матеріал
+     */
+    public void setMaterial(String material) {
+        validateText(material, "Матеріал");
+        this.material = material.trim();
+    }
+
+    /** @return кількість одиниць одягу */
+    public int getQuantity() {
+        return quantity;
+    }
+
+    /**
+     * Встановлює кількість одиниць одягу.
+     * @param quantity кількість
+     * @throws IllegalArgumentException якщо кількість від'ємна
+     */
+    public void setQuantity(int quantity) {
+        if (quantity < 0) {
+            throw new IllegalArgumentException(
+                    "Кількість не може бути від'ємною."
+            );
+        }
+        this.quantity = quantity;
+    }
+
+    /** @return true, якщо товар є в наявності */
+    public boolean isAvailable() {
+        return available;
+    }
+
+    /**
+     * Встановлює стан наявності товару.
+     * @param available наявність товару
+     */
+    public void setAvailable(boolean available) {
+        this.available = available;
     }
 
     /**
@@ -116,8 +205,12 @@ public class Clothes {
         return "Назва: " + name
                 + ", тип: " + type
                 + ", розмір: " + size
-                + ", ціна: " + price
-                + " грн, колір: " + color;
+                + ", ціна: " + price + " грн"
+                + ", колір: " + color
+                + ", бренд: " + brand
+                + ", матеріал: " + material
+                + ", кількість: " + quantity
+                + ", наявність: " + (available ? "так" : "ні");
     }
 
     /**
