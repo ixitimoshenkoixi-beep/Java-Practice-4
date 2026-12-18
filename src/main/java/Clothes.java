@@ -7,6 +7,11 @@ import java.util.Objects;
  */
 public class Clothes {
 
+    /**
+     * Лічильник успішно створених об'єктів класу Clothes.
+     */
+    private static int objectCount = 0;
+
     private String name;
     private String type;
     private String size;
@@ -34,6 +39,7 @@ public class Clothes {
     public Clothes(String name, String type, String size,
                    double price, String color, String brand,
                    String material, int quantity, boolean available) {
+
         setName(name);
         setType(type);
         setSize(size);
@@ -43,10 +49,57 @@ public class Clothes {
         setMaterial(material);
         setQuantity(quantity);
         setAvailable(available);
+
+        objectCount++;
     }
 
     /**
-     * Перевіряє текстове значення.
+     * Перевіряє об'єкт перед копіюванням.
+     *
+     * @param other об'єкт для копіювання
+     * @return перевірений об'єкт
+     * @throws IllegalArgumentException якщо передано null
+     */
+    private static Clothes requireOther(Clothes other) {
+        if (other == null) {
+            throw new IllegalArgumentException(
+                    "Об'єкт для копіювання не може бути null."
+            );
+        }
+        return other;
+    }
+
+    /**
+     * Створює копію переданого об'єкта одягу.
+     *
+     * @param other об'єкт для копіювання
+     * @throws IllegalArgumentException якщо передано null
+     */
+    public Clothes(Clothes other) {
+        this(
+                requireOther(other).getName(),
+                other.getType(),
+                other.getSize(),
+                other.getPrice(),
+                other.getColor(),
+                other.getBrand(),
+                other.getMaterial(),
+                other.getQuantity(),
+                other.isAvailable()
+        );
+    }
+
+    /**
+     * Повертає кількість успішно створених об'єктів Clothes.
+     *
+     * @return загальна кількість створених об'єктів
+     */
+    public static int getObjectCount() {
+        return objectCount;
+    }
+
+    /**
+     * Перевіряє коректність текстового значення.
      *
      * @param value текстове значення
      * @param field назва поля
@@ -60,13 +113,18 @@ public class Clothes {
         }
     }
 
-    /** @return назва одягу */
+    /**
+     * Повертає назву предмета одягу.
+     *
+     * @return назва одягу
+     */
     public String getName() {
         return name;
     }
 
     /**
      * Встановлює назву одягу.
+     *
      * @param name назва
      */
     public void setName(String name) {
@@ -74,13 +132,18 @@ public class Clothes {
         this.name = name.trim();
     }
 
-    /** @return тип одягу */
+    /**
+     * Повертає тип предмета одягу.
+     *
+     * @return тип одягу
+     */
     public String getType() {
         return type;
     }
 
     /**
      * Встановлює тип одягу.
+     *
      * @param type тип
      */
     public void setType(String type) {
@@ -88,13 +151,18 @@ public class Clothes {
         this.type = type.trim();
     }
 
-    /** @return розмір одягу */
+    /**
+     * Повертає розмір предмета одягу.
+     *
+     * @return розмір одягу
+     */
     public String getSize() {
         return size;
     }
 
     /**
      * Встановлює розмір одягу.
+     *
      * @param size розмір
      */
     public void setSize(String size) {
@@ -102,13 +170,18 @@ public class Clothes {
         this.size = size.trim();
     }
 
-    /** @return ціна одягу */
+    /**
+     * Повертає ціну предмета одягу.
+     *
+     * @return ціна одягу
+     */
     public double getPrice() {
         return price;
     }
 
     /**
      * Встановлює ціну одягу.
+     *
      * @param price ціна
      * @throws IllegalArgumentException якщо ціна не додатна
      */
@@ -121,13 +194,18 @@ public class Clothes {
         this.price = price;
     }
 
-    /** @return колір одягу */
+    /**
+     * Повертає колір предмета одягу.
+     *
+     * @return колір одягу
+     */
     public String getColor() {
         return color;
     }
 
     /**
      * Встановлює колір одягу.
+     *
      * @param color колір
      */
     public void setColor(String color) {
@@ -135,13 +213,18 @@ public class Clothes {
         this.color = color.trim();
     }
 
-    /** @return бренд одягу */
+    /**
+     * Повертає бренд предмета одягу.
+     *
+     * @return бренд одягу
+     */
     public String getBrand() {
         return brand;
     }
 
     /**
      * Встановлює бренд одягу.
+     *
      * @param brand бренд
      */
     public void setBrand(String brand) {
@@ -149,13 +232,18 @@ public class Clothes {
         this.brand = brand.trim();
     }
 
-    /** @return матеріал одягу */
+    /**
+     * Повертає матеріал предмета одягу.
+     *
+     * @return матеріал одягу
+     */
     public String getMaterial() {
         return material;
     }
 
     /**
      * Встановлює матеріал одягу.
+     *
      * @param material матеріал
      */
     public void setMaterial(String material) {
@@ -163,13 +251,18 @@ public class Clothes {
         this.material = material.trim();
     }
 
-    /** @return кількість одиниць одягу */
+    /**
+     * Повертає кількість одиниць одягу.
+     *
+     * @return кількість одиниць
+     */
     public int getQuantity() {
         return quantity;
     }
 
     /**
      * Встановлює кількість одиниць одягу.
+     *
      * @param quantity кількість
      * @throws IllegalArgumentException якщо кількість від'ємна
      */
@@ -182,13 +275,18 @@ public class Clothes {
         this.quantity = quantity;
     }
 
-    /** @return true, якщо товар є в наявності */
+    /**
+     * Перевіряє наявність предмета одягу.
+     *
+     * @return true, якщо товар є в наявності
+     */
     public boolean isAvailable() {
         return available;
     }
 
     /**
      * Встановлює стан наявності товару.
+     *
      * @param available наявність товару
      */
     public void setAvailable(boolean available) {
@@ -243,9 +341,9 @@ public class Clothes {
     }
 
     /**
-     * Повертає хеш-код об'єкта.
+     * Повертає хеш-код об'єкта одягу.
      *
-     * @return хеш-код
+     * @return хеш-код об'єкта
      */
     @Override
     public int hashCode() {
@@ -253,4 +351,3 @@ public class Clothes {
                 brand, material, quantity, available);
     }
 }
-
