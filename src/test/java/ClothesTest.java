@@ -49,4 +49,35 @@ public class ClothesTest {
             );
         });
     }
+    /**
+     * Перевіряє виняток при встановленні нульової ціни.
+     */
+    @Test
+    void shouldThrowExceptionWhenZeroPriceInSetter() {
+        Clothes clothes = new Clothes(
+                "Футболка", "Повсякденний", "M",
+                500, "Чорний", "Nike",
+                "Бавовна", 10, true
+        );
+
+        assertThrows(IllegalArgumentException.class, () -> {
+            clothes.setPrice(0);
+        });
+    }
+
+    /**
+     * Перевіряє виняток при встановленні від'ємної кількості.
+     */
+    @Test
+    void shouldThrowExceptionWhenNegativeQuantityInSetter() {
+        Clothes clothes = new Clothes(
+                "Футболка", "Повсякденний", "M",
+                500, "Чорний", "Nike",
+                "Бавовна", 10, true
+        );
+
+        assertThrows(IllegalArgumentException.class, () -> {
+            clothes.setQuantity(-5);
+        });
+    }
 }
