@@ -22,12 +22,20 @@ public class Main {
 
     /**
      * Запускає головне меню програми.
+     * Завантажує дані під час запуску та зберігає їх перед завершенням.
      */
     public void run() {
+        try {
+            FileManager.loadFromFile(clothesList);
+        } catch (java.io.IOException exception) {
+            System.out.println("Помилка читання файлу: "
+                    + exception.getMessage());
+        }
+
         boolean running = true;
 
-        System.out.println("ПРАКТИЧНА РОБОТА №8");
-        System.out.println("Розширення ієрархії класів та поліморфізм");
+        System.out.println("ПРАКТИЧНА РОБОТА №9");
+        System.out.println("Ієрархія успадкування, робота з файлами");
 
         while (running) {
             System.out.println("\n========== ГОЛОВНЕ МЕНЮ ==========");
@@ -47,6 +55,13 @@ public class Main {
                     break;
                 case 3:
                     running = false;
+                    try {
+                        FileManager.saveToFile(clothesList);
+                        System.out.println("Дані успішно збережено.");
+                    } catch (java.io.IOException exception) {
+                        System.out.println("Помилка збереження файлу: "
+                                + exception.getMessage());
+                    }
                     System.out.println("Роботу програми завершено.");
                     break;
                 default:
