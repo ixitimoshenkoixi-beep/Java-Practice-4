@@ -22,9 +22,6 @@ public class ClothesTest {
         );
     }
 
-    /**
-     * Перевіряє створення об'єкта базового класу.
-     */
     @Test
     void shouldCreateClothes() {
         Clothes clothes = createClothes();
@@ -34,9 +31,6 @@ public class ClothesTest {
         assertEquals(500.0, clothes.getPrice());
     }
 
-    /**
-     * Перевіряє створення об'єкта дочірнього класу Pants.
-     */
     @Test
     void shouldCreatePants() {
         Pants pants = new Pants(
@@ -51,9 +45,6 @@ public class ClothesTest {
         assertEquals(105, pants.getLength());
     }
 
-    /**
-     * Перевіряє створення об'єкта дочірнього класу Shirts.
-     */
     @Test
     void shouldCreateShirts() {
         Shirts shirts = new Shirts(
@@ -68,9 +59,6 @@ public class ClothesTest {
         assertEquals(40, shirts.getCollarSize());
     }
 
-    /**
-     * Перевіряє наслідування класу Pants від Clothes.
-     */
     @Test
     void pantsShouldInheritFromClothes() {
         Pants pants = new Pants(
@@ -82,9 +70,6 @@ public class ClothesTest {
         assertInstanceOf(Clothes.class, pants);
     }
 
-    /**
-     * Перевіряє наслідування класу Shirts від Clothes.
-     */
     @Test
     void shirtsShouldInheritFromClothes() {
         Shirts shirts = new Shirts(
@@ -96,22 +81,16 @@ public class ClothesTest {
         assertInstanceOf(Clothes.class, shirts);
     }
 
-    /**
-     * Перевіряє поліморфне зберігання різних об'єктів
-     * в одному списку типу Clothes.
-     */
     @Test
     void shouldStoreDifferentTypesInOneList() {
         List<Clothes> clothesList = new ArrayList<>();
 
         clothesList.add(createClothes());
-
         clothesList.add(new Pants(
                 "Джинси", "L", 1200.0,
                 "Синій", "Levi's", "Джинс",
                 5, true, 90, 105
         ));
-
         clothesList.add(new Shirts(
                 "Сорочка", "M", 800.0,
                 "Біла", "Zara", "Бавовна",
@@ -124,9 +103,6 @@ public class ClothesTest {
         assertInstanceOf(Shirts.class, clothesList.get(2));
     }
 
-    /**
-     * Перевіряє перевизначення toString() у дочірніх класах.
-     */
     @Test
     void shouldUsePolymorphicToString() {
         List<Clothes> clothesList = new ArrayList<>();
@@ -136,7 +112,6 @@ public class ClothesTest {
                 "Синій", "Levi's", "Джинс",
                 5, true, 90, 105
         ));
-
         clothesList.add(new Shirts(
                 "Сорочка", "M", 800.0,
                 "Біла", "Zara", "Бавовна",
@@ -147,9 +122,6 @@ public class ClothesTest {
         assertTrue(clothesList.get(1).toString().contains("довжина рукава"));
     }
 
-    /**
-     * Перевіряє відхилення некоректної ціни.
-     */
     @Test
     void shouldRejectInvalidPrice() {
         assertThrows(IllegalArgumentException.class, () ->
@@ -161,9 +133,6 @@ public class ClothesTest {
         );
     }
 
-    /**
-     * Перевіряє відхилення некоректного обхвату талії.
-     */
     @Test
     void shouldRejectInvalidWaistSize() {
         assertThrows(IllegalArgumentException.class, () ->
@@ -175,9 +144,6 @@ public class ClothesTest {
         );
     }
 
-    /**
-     * Перевіряє відхилення некоректної довжини рукава.
-     */
     @Test
     void shouldRejectInvalidSleeveLength() {
         assertThrows(IllegalArgumentException.class, () ->
@@ -185,6 +151,134 @@ public class ClothesTest {
                         "Сорочка", "M", 700.0,
                         "Блакитний", "Nike", "Бавовна",
                         4, true, 0, 39
+                )
+        );
+    }
+
+    /**
+     * Перевіряє створення об'єкта Jacket.
+     */
+    @Test
+    void shouldCreateJacket() {
+        Jacket jacket = new Jacket(
+                "Зимова куртка", "XL", 2500.0,
+                "Чорний", "Adidas", "Поліестер",
+                3, true, "Зима", "Синтепон"
+        );
+
+        assertEquals("Зимова куртка", jacket.getName());
+        assertEquals("Куртка", jacket.getType());
+        assertEquals("Зима", jacket.getSeason());
+        assertEquals("Синтепон", jacket.getInsulationType());
+    }
+
+    /**
+     * Перевіряє створення об'єкта Dress.
+     */
+    @Test
+    void shouldCreateDress() {
+        Dress dress = new Dress(
+                "Літня сукня", "M", 1500.0,
+                "Червоний", "Mango", "Бавовна",
+                4, true, 100, "Класичний"
+        );
+
+        assertEquals("Літня сукня", dress.getName());
+        assertEquals("Сукня", dress.getType());
+        assertEquals(100, dress.getLength());
+        assertEquals("Класичний", dress.getStyle());
+    }
+
+    /**
+     * Перевіряє наслідування класу Jacket.
+     */
+    @Test
+    void jacketShouldInheritFromClothes() {
+        Jacket jacket = new Jacket(
+                "Куртка", "L", 2000.0,
+                "Синій", "Nike", "Поліестер",
+                2, true, "Осінь", "Пух"
+        );
+
+        assertInstanceOf(Clothes.class, jacket);
+    }
+
+    /**
+     * Перевіряє наслідування класу Dress.
+     */
+    @Test
+    void dressShouldInheritFromClothes() {
+        Dress dress = new Dress(
+                "Сукня", "M", 1200.0,
+                "Червоний", "Mango", "Бавовна",
+                3, true, 90, "Вечірній"
+        );
+
+        assertInstanceOf(Clothes.class, dress);
+    }
+
+    /**
+     * Перевіряє зберігання всіх п'яти типів
+     * в одній колекції Clothes.
+     */
+    @Test
+    void shouldStoreAllFiveTypesInOneList() {
+        List<Clothes> clothesList = new ArrayList<>();
+
+        clothesList.add(createClothes());
+        clothesList.add(new Pants(
+                "Джинси", "L", 1200.0,
+                "Синій", "Levi's", "Джинс",
+                5, true, 90, 105
+        ));
+        clothesList.add(new Shirts(
+                "Сорочка", "M", 800.0,
+                "Біла", "Zara", "Бавовна",
+                7, true, 65, 40
+        ));
+        clothesList.add(new Jacket(
+                "Куртка", "XL", 2500.0,
+                "Чорний", "Adidas", "Поліестер",
+                3, true, "Зима", "Синтепон"
+        ));
+        clothesList.add(new Dress(
+                "Сукня", "M", 1500.0,
+                "Червоний", "Mango", "Бавовна",
+                4, true, 100, "Класичний"
+        ));
+
+        assertEquals(5, clothesList.size());
+        assertInstanceOf(Clothes.class, clothesList.get(0));
+        assertInstanceOf(Pants.class, clothesList.get(1));
+        assertInstanceOf(Shirts.class, clothesList.get(2));
+        assertInstanceOf(Jacket.class, clothesList.get(3));
+        assertInstanceOf(Dress.class, clothesList.get(4));
+    }
+
+    /**
+     * Перевіряє відхилення некоректної довжини сукні.
+     */
+    @Test
+    void shouldRejectInvalidDressLength() {
+        assertThrows(IllegalArgumentException.class, () ->
+                new Dress(
+                        "Сукня", "M", 1500.0,
+                        "Червоний", "Mango", "Бавовна",
+                        4, true, 0, "Класичний"
+                )
+        );
+    }
+
+    /**
+     * Перевіряє відхилення порожнього сезону куртки.
+     */
+    @Test
+    void shouldRejectEmptyJacketSeason() {
+        assertThrows(IllegalArgumentException.class, () ->
+                new Jacket(
+                        "Куртка", "L", 2000.0,
+                        "Чорний", "Nike", "Поліестер",
+                        2, true, "", "Синтепон"
                 )
         );
     }

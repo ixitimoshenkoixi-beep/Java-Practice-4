@@ -3,23 +3,18 @@ import java.util.List;
 import java.util.Scanner;
 
 /**
- * Головний клас програми для роботи з одягом.
- * Демонструє наслідування та поліморфізм.
+ * Головний клас програми для роботи з ієрархією одягу.
+ * Демонструє наслідування, поліморфізм і використання ArrayList.
  */
 public class Main {
 
     private final Scanner scanner = new Scanner(System.in);
 
     /**
-     * Єдиний список для базових і дочірніх об'єктів.
+     * Єдиний список для зберігання об'єктів усіх типів одягу.
      */
     private final List<Clothes> clothesList = new ArrayList<>();
 
-    /**
-     * Точка входу в програму.
-     *
-     * @param args аргументи командного рядка
-     */
     public static void main(String[] args) {
         Main application = new Main();
         application.run();
@@ -31,34 +26,26 @@ public class Main {
     public void run() {
         boolean running = true;
 
-        System.out.println("ПРАКТИЧНА РОБОТА №7");
-        System.out.println("Наслідування, поліморфізм, колекції");
+        System.out.println("ПРАКТИЧНА РОБОТА №8");
+        System.out.println("Розширення ієрархії класів та поліморфізм");
 
         while (running) {
-            System.out.println("\n========== МЕНЮ ==========");
-            System.out.println("1. Створити звичайний об'єкт Clothes");
-            System.out.println("2. Створити штани (Pants)");
-            System.out.println("3. Створити сорочку (Shirts)");
-            System.out.println("4. Вивести всі об'єкти");
-            System.out.println("5. Завершити роботу");
-            System.out.println("==========================");
+            System.out.println("\n========== ГОЛОВНЕ МЕНЮ ==========");
+            System.out.println("1. Створити новий об'єкт");
+            System.out.println("2. Вивести інформацію про всі об'єкти");
+            System.out.println("3. Завершити роботу");
+            System.out.println("==================================");
 
-            int choice = readInt("Ваш вибір: ", 1, 5);
+            int choice = readInt("Ваш вибір: ", 1, 3);
 
             switch (choice) {
                 case 1:
-                    createClothes();
+                    createObjectMenu();
                     break;
                 case 2:
-                    createPants();
-                    break;
-                case 3:
-                    createShirts();
-                    break;
-                case 4:
                     displayAllClothes();
                     break;
-                case 5:
+                case 3:
                     running = false;
                     System.out.println("Роботу програми завершено.");
                     break;
@@ -71,7 +58,59 @@ public class Main {
     }
 
     /**
-     * Створює звичайний об'єкт базового класу Clothes.
+     * Меню вибору типу нового об'єкта.
+     */
+    private void createObjectMenu() {
+        System.out.println("\n========== СТВОРЕННЯ ОБ'ЄКТА ==========");
+        System.out.println("1. Звичайний одяг (Clothes)");
+        System.out.println("2. Штани (Pants)");
+        System.out.println("3. Сорочка (Shirts)");
+        System.out.println("4. Куртка (Jacket)");
+        System.out.println("5. Сукня (Dress)");
+        System.out.println("0. Повернутися до головного меню");
+        System.out.println("======================================");
+
+        int choice = readInt("Оберіть тип об'єкта: ", 0, 5);
+
+        switch (choice) {
+            case 1:
+                createClothes();
+                break;
+            case 2:
+                createPants();
+                break;
+            case 3:
+                createShirts();
+                break;
+            case 4:
+                createJacket();
+                break;
+            case 5:
+                createDress();
+                break;
+            case 0:
+                System.out.println("Повернення до головного меню.");
+                break;
+            default:
+                System.out.println("Невідомий тип об'єкта.");
+        }
+    }
+
+    /**
+     * Зчитує спільні характеристики одягу.
+     */
+    private String[] readCommonTextFields() {
+        String name = readText("Назва: ");
+        String size = readText("Розмір: ");
+        String color = readText("Колір: ");
+        String brand = readText("Бренд: ");
+        String material = readText("Матеріал: ");
+
+        return new String[]{name, size, color, brand, material};
+    }
+
+    /**
+     * Створює звичайний об'єкт Clothes.
      */
     private void createClothes() {
         try {
@@ -93,7 +132,6 @@ public class Main {
             );
 
             clothesList.add(clothes);
-
             System.out.println("Об'єкт Clothes успішно створено.");
         } catch (IllegalArgumentException e) {
             System.out.println("Помилка: " + e.getMessage());
@@ -101,30 +139,26 @@ public class Main {
     }
 
     /**
-     * Створює об'єкт дочірнього класу Pants.
+     * Створює об'єкт класу Pants.
      */
     private void createPants() {
         try {
             System.out.println("\nСтворення штанів:");
 
-            String name = readText("Назва: ");
-            String size = readText("Розмір: ");
+            String[] fields = readCommonTextFields();
             double price = readDouble("Ціна: ");
-            String color = readText("Колір: ");
-            String brand = readText("Бренд: ");
-            String material = readText("Матеріал: ");
             int quantity = readInt("Кількість: ", 0, Integer.MAX_VALUE);
             boolean available = readYesNo("Є в наявності? (так/ні): ");
             int waistSize = readInt("Обхват талії (см): ", 1, 300);
             int length = readInt("Довжина (см): ", 1, 300);
 
             Pants pants = new Pants(
-                    name, size, price, color, brand, material,
-                    quantity, available, waistSize, length
+                    fields[0], fields[1], price, fields[2],
+                    fields[3], fields[4], quantity, available,
+                    waistSize, length
             );
 
             clothesList.add(pants);
-
             System.out.println("Об'єкт Pants успішно створено.");
         } catch (IllegalArgumentException e) {
             System.out.println("Помилка: " + e.getMessage());
@@ -132,30 +166,26 @@ public class Main {
     }
 
     /**
-     * Створює об'єкт дочірнього класу Shirts.
+     * Створює об'єкт класу Shirts.
      */
     private void createShirts() {
         try {
             System.out.println("\nСтворення сорочки:");
 
-            String name = readText("Назва: ");
-            String size = readText("Розмір: ");
+            String[] fields = readCommonTextFields();
             double price = readDouble("Ціна: ");
-            String color = readText("Колір: ");
-            String brand = readText("Бренд: ");
-            String material = readText("Матеріал: ");
             int quantity = readInt("Кількість: ", 0, Integer.MAX_VALUE);
             boolean available = readYesNo("Є в наявності? (так/ні): ");
             int sleeveLength = readInt("Довжина рукава (см): ", 1, 300);
             int collarSize = readInt("Розмір коміра (см): ", 1, 100);
 
             Shirts shirts = new Shirts(
-                    name, size, price, color, brand, material,
-                    quantity, available, sleeveLength, collarSize
+                    fields[0], fields[1], price, fields[2],
+                    fields[3], fields[4], quantity, available,
+                    sleeveLength, collarSize
             );
 
             clothesList.add(shirts);
-
             System.out.println("Об'єкт Shirts успішно створено.");
         } catch (IllegalArgumentException e) {
             System.out.println("Помилка: " + e.getMessage());
@@ -163,8 +193,62 @@ public class Main {
     }
 
     /**
+     * Створює об'єкт класу Jacket.
+     */
+    private void createJacket() {
+        try {
+            System.out.println("\nСтворення куртки:");
+
+            String[] fields = readCommonTextFields();
+            double price = readDouble("Ціна: ");
+            int quantity = readInt("Кількість: ", 0, Integer.MAX_VALUE);
+            boolean available = readYesNo("Є в наявності? (так/ні): ");
+            String season = readText("Сезон: ");
+            String insulationType = readText("Тип утеплювача: ");
+
+            Jacket jacket = new Jacket(
+                    fields[0], fields[1], price, fields[2],
+                    fields[3], fields[4], quantity, available,
+                    season, insulationType
+            );
+
+            clothesList.add(jacket);
+            System.out.println("Об'єкт Jacket успішно створено.");
+        } catch (IllegalArgumentException e) {
+            System.out.println("Помилка: " + e.getMessage());
+        }
+    }
+
+    /**
+     * Створює об'єкт класу Dress.
+     */
+    private void createDress() {
+        try {
+            System.out.println("\nСтворення сукні:");
+
+            String[] fields = readCommonTextFields();
+            double price = readDouble("Ціна: ");
+            int quantity = readInt("Кількість: ", 0, Integer.MAX_VALUE);
+            boolean available = readYesNo("Є в наявності? (так/ні): ");
+            int length = readInt("Довжина сукні (см): ", 1, 300);
+            String style = readText("Фасон: ");
+
+            Dress dress = new Dress(
+                    fields[0], fields[1], price, fields[2],
+                    fields[3], fields[4], quantity, available,
+                    length, style
+            );
+
+            clothesList.add(dress);
+            System.out.println("Об'єкт Dress успішно створено.");
+        } catch (IllegalArgumentException e) {
+            System.out.println("Помилка: " + e.getMessage());
+        }
+    }
+
+    /**
      * Виводить усі об'єкти зі спільного списку.
-     * Демонструє поліморфізм через посилання типу Clothes.
+     * Демонструє поліморфізм.
      */
     private void displayAllClothes() {
         if (clothesList.isEmpty()) {
@@ -189,9 +273,6 @@ public class Main {
 
     /**
      * Зчитує непорожній текст.
-     *
-     * @param prompt повідомлення користувачу
-     * @return введений текст
      */
     private String readText(String prompt) {
         while (true) {
@@ -208,9 +289,6 @@ public class Main {
 
     /**
      * Зчитує додатне число.
-     *
-     * @param prompt повідомлення користувачу
-     * @return введене число
      */
     private double readDouble(String prompt) {
         while (true) {
@@ -234,11 +312,6 @@ public class Main {
 
     /**
      * Зчитує ціле число в заданому діапазоні.
-     *
-     * @param prompt повідомлення користувачу
-     * @param min мінімальне значення
-     * @param max максимальне значення
-     * @return введене число
      */
     private int readInt(String prompt, int min, int max) {
         while (true) {
@@ -262,9 +335,6 @@ public class Main {
 
     /**
      * Зчитує відповідь про наявність товару.
-     *
-     * @param prompt повідомлення користувачу
-     * @return true або false
      */
     private boolean readYesNo(String prompt) {
         while (true) {
@@ -285,4 +355,3 @@ public class Main {
         }
     }
 }
-
