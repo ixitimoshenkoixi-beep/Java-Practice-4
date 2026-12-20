@@ -1,173 +1,191 @@
 import org.junit.jupiter.api.Test;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertNotSame;
-import static org.junit.jupiter.api.Assertions.assertSame;
-import static org.junit.jupiter.api.Assertions.assertThrows;
+import java.util.ArrayList;
+import java.util.List;
+
+import static org.junit.jupiter.api.Assertions.*;
 
 /**
- * Автоматичні тести для класів Clothes,
- * ClothingStore та ClothingCategory.
+ * Тести базового та дочірніх класів одягу.
+ * Перевіряють наслідування і поліморфізм.
  */
 public class ClothesTest {
 
     /**
-     * Створює тестовий об'єкт одягу.
-     *
-     * @return тестовий об'єкт Clothes
+     * Створює тестовий базовий об'єкт Clothes.
      */
-    private Clothes createTestClothes() {
+    private Clothes createClothes() {
         return new Clothes(
-                "Футболка",
-                "Повсякденний",
-                "M",
-                500,
-                "Чорний",
-                "Nike",
-                "Бавовна",
-                10,
-                true
+                "Футболка", "Повсякденний", "M",
+                500.0, "Чорний", "Nike",
+                "Бавовна", 10, true
         );
     }
 
     /**
-     * Перевіряє виняток при встановленні від'ємної ціни.
+     * Перевіряє створення об'єкта базового класу.
      */
     @Test
-    void shouldThrowExceptionWhenInvalidPriceInSetter() {
-        Clothes clothes = createTestClothes();
+    void shouldCreateClothes() {
+        Clothes clothes = createClothes();
 
-        assertThrows(IllegalArgumentException.class, () -> {
-            clothes.setPrice(-100);
-        });
+        assertEquals("Футболка", clothes.getName());
+        assertEquals("Повсякденний", clothes.getType());
+        assertEquals(500.0, clothes.getPrice());
     }
 
     /**
-     * Перевіряє виняток при створенні об'єкта
-     * з порожньою назвою.
+     * Перевіряє створення об'єкта дочірнього класу Pants.
      */
     @Test
-    void shouldThrowExceptionWhenInvalidNameInConstructor() {
-        assertThrows(IllegalArgumentException.class, () -> {
-            new Clothes(
-                    "",
-                    "Повсякденний",
-                    "M",
-                    500,
-                    "Чорний",
-                    "Nike",
-                    "Бавовна",
-                    10,
-                    true
-            );
-        });
+    void shouldCreatePants() {
+        Pants pants = new Pants(
+                "Джинси", "L", 1200.0,
+                "Синій", "Levi's", "Джинс",
+                5, true, 90, 105
+        );
+
+        assertEquals("Джинси", pants.getName());
+        assertEquals("Штани", pants.getType());
+        assertEquals(90, pants.getWaistSize());
+        assertEquals(105, pants.getLength());
     }
 
     /**
-     * Перевіряє виняток при встановленні нульової ціни.
+     * Перевіряє створення об'єкта дочірнього класу Shirts.
      */
     @Test
-    void shouldThrowExceptionWhenZeroPriceInSetter() {
-        Clothes clothes = createTestClothes();
+    void shouldCreateShirts() {
+        Shirts shirts = new Shirts(
+                "Сорочка", "M", 800.0,
+                "Біла", "Zara", "Бавовна",
+                7, true, 65, 40
+        );
 
-        assertThrows(IllegalArgumentException.class, () -> {
-            clothes.setPrice(0);
-        });
+        assertEquals("Сорочка", shirts.getName());
+        assertEquals("Сорочка", shirts.getType());
+        assertEquals(65, shirts.getSleeveLength());
+        assertEquals(40, shirts.getCollarSize());
     }
 
     /**
-     * Перевіряє виняток при встановленні від'ємної кількості.
+     * Перевіряє наслідування класу Pants від Clothes.
      */
     @Test
-    void shouldThrowExceptionWhenNegativeQuantityInSetter() {
-        Clothes clothes = createTestClothes();
+    void pantsShouldInheritFromClothes() {
+        Pants pants = new Pants(
+                "Штани", "L", 1000.0,
+                "Чорний", "Adidas", "Бавовна",
+                3, true, 85, 100
+        );
 
-        assertThrows(IllegalArgumentException.class, () -> {
-            clothes.setQuantity(-5);
-        });
+        assertInstanceOf(Clothes.class, pants);
     }
 
     /**
-     * Перевіряє правильність роботи конструктора копіювання.
+     * Перевіряє наслідування класу Shirts від Clothes.
      */
     @Test
-    void shouldCreateCopyOfClothes() {
-        Clothes original = createTestClothes();
-        Clothes copy = new Clothes(original);
+    void shirtsShouldInheritFromClothes() {
+        Shirts shirts = new Shirts(
+                "Сорочка", "M", 700.0,
+                "Блакитний", "Nike", "Бавовна",
+                4, true, 60, 39
+        );
 
-        assertNotSame(original, copy);
-        assertEquals(original.toString(), copy.toString());
+        assertInstanceOf(Clothes.class, shirts);
     }
 
     /**
-     * Перевіряє збільшення статичного лічильника
-     * після створення нового об'єкта.
+     * Перевіряє поліморфне зберігання різних об'єктів
+     * в одному списку типу Clothes.
      */
     @Test
-    void shouldIncreaseObjectCount() {
-        int previousCount = Clothes.getObjectCount();
+    void shouldStoreDifferentTypesInOneList() {
+        List<Clothes> clothesList = new ArrayList<>();
 
-        createTestClothes();
+        clothesList.add(createClothes());
 
-        assertEquals(previousCount + 1, Clothes.getObjectCount());
+        clothesList.add(new Pants(
+                "Джинси", "L", 1200.0,
+                "Синій", "Levi's", "Джинс",
+                5, true, 90, 105
+        ));
+
+        clothesList.add(new Shirts(
+                "Сорочка", "M", 800.0,
+                "Біла", "Zara", "Бавовна",
+                7, true, 65, 40
+        ));
+
+        assertEquals(3, clothesList.size());
+        assertInstanceOf(Clothes.class, clothesList.get(0));
+        assertInstanceOf(Pants.class, clothesList.get(1));
+        assertInstanceOf(Shirts.class, clothesList.get(2));
     }
 
     /**
-     * Перевіряє додавання товару до магазину
-     * та підрахунок загальної кількості товарів.
+     * Перевіряє перевизначення toString() у дочірніх класах.
      */
     @Test
-    void shouldAddClothesToStore() {
-        ClothingStore store = new ClothingStore();
-        Clothes clothes = createTestClothes();
+    void shouldUsePolymorphicToString() {
+        List<Clothes> clothesList = new ArrayList<>();
 
-        store.addClothes(ClothingCategory.TOPWEAR, clothes);
+        clothesList.add(new Pants(
+                "Джинси", "L", 1200.0,
+                "Синій", "Levi's", "Джинс",
+                5, true, 90, 105
+        ));
 
-        assertEquals(1, store.getClothesCount());
-        assertEquals(
-                1,
-                store.getClothesByCategory(ClothingCategory.TOPWEAR).size()
+        clothesList.add(new Shirts(
+                "Сорочка", "M", 800.0,
+                "Біла", "Zara", "Бавовна",
+                7, true, 65, 40
+        ));
+
+        assertTrue(clothesList.get(0).toString().contains("обхват талії"));
+        assertTrue(clothesList.get(1).toString().contains("довжина рукава"));
+    }
+
+    /**
+     * Перевіряє відхилення некоректної ціни.
+     */
+    @Test
+    void shouldRejectInvalidPrice() {
+        assertThrows(IllegalArgumentException.class, () ->
+                new Clothes(
+                        "Футболка", "Повсякденний", "M",
+                        -100.0, "Чорний", "Nike",
+                        "Бавовна", 10, true
+                )
         );
     }
 
     /**
-     * Перевіряє, що магазин зберігає доданий об'єкт.
+     * Перевіряє відхилення некоректного обхвату талії.
      */
     @Test
-    void shouldReturnAddedClothesFromStore() {
-        ClothingStore store = new ClothingStore();
-        Clothes clothes = createTestClothes();
-
-        store.addClothes(ClothingCategory.TOPWEAR, clothes);
-
-        assertSame(
-                clothes,
-                store.getClothesByCategory(ClothingCategory.TOPWEAR).get(0)
+    void shouldRejectInvalidWaistSize() {
+        assertThrows(IllegalArgumentException.class, () ->
+                new Pants(
+                        "Штани", "L", 1000.0,
+                        "Чорний", "Adidas", "Бавовна",
+                        3, true, 0, 100
+                )
         );
     }
 
     /**
-     * Перевіряє відхилення некоректної категорії.
+     * Перевіряє відхилення некоректної довжини рукава.
      */
     @Test
-    void shouldThrowExceptionWhenCategoryIsNull() {
-        ClothingStore store = new ClothingStore();
-        Clothes clothes = createTestClothes();
-
-        assertThrows(IllegalArgumentException.class, () -> {
-            store.addClothes(null, clothes);
-        });
-    }
-
-    /**
-     * Перевіряє наявність категорій та їхніх описів.
-     */
-    @Test
-    void shouldHaveClothingCategories() {
-        assertEquals(5, ClothingCategory.values().length);
-        assertEquals(
-                "Футболки та сорочки",
-                ClothingCategory.TOPWEAR.getDescription()
+    void shouldRejectInvalidSleeveLength() {
+        assertThrows(IllegalArgumentException.class, () ->
+                new Shirts(
+                        "Сорочка", "M", 700.0,
+                        "Блакитний", "Nike", "Бавовна",
+                        4, true, 0, 39
+                )
         );
     }
 }
