@@ -3,23 +3,17 @@ import java.util.List;
 import java.util.Scanner;
 
 /**
- * Головний клас програми для керування предметами одягу.
- * Реалізує консольне меню, створення та копіювання об'єктів.
+ * Головний клас програми для роботи з одягом.
+ * Демонструє наслідування та поліморфізм.
  */
 public class Main {
+
+    private final Scanner scanner = new Scanner(System.in);
+
     /**
-     * Приватний конструктор для заборони створення екземплярів
-     * головного класу програми.
+     * Єдиний список для базових і дочірніх об'єктів.
      */
-    private Main() {
-    }
-
-    private static final Scanner scanner = new Scanner(System.in);
-    private static final List<Clothes> clothesList = new ArrayList<>();
-    private static final List<ClothingCategory> categoryList =
-            new ArrayList<>();
-
-    private static final ClothingStore store = new ClothingStore();
+    private final List<Clothes> clothesList = new ArrayList<>();
 
     /**
      * Точка входу в програму.
@@ -27,45 +21,49 @@ public class Main {
      * @param args аргументи командного рядка
      */
     public static void main(String[] args) {
-        System.out.println("======================================");
-        System.out.println("ПРАКТИЧНА РОБОТА №6");
-        System.out.println("Класи, статичні члени, агрегація, enum");
-        System.out.println("======================================");
+        Main application = new Main();
+        application.run();
+    }
 
+    /**
+     * Запускає головне меню програми.
+     */
+    public void run() {
         boolean running = true;
+
+        System.out.println("ПРАКТИЧНА РОБОТА №7");
+        System.out.println("Наслідування, поліморфізм, колекції");
 
         while (running) {
             System.out.println("\n========== МЕНЮ ==========");
-            System.out.println("1. Створити новий об'єкт");
-            System.out.println("2. Вивести всі об'єкти");
-            System.out.println("3. Створити копію останнього об'єкта");
-            System.out.println("4. Показати кількість об'єктів");
+            System.out.println("1. Створити звичайний об'єкт Clothes");
+            System.out.println("2. Створити штани (Pants)");
+            System.out.println("3. Створити сорочку (Shirts)");
+            System.out.println("4. Вивести всі об'єкти");
             System.out.println("5. Завершити роботу");
-            System.out.print("Ваш вибір: ");
+            System.out.println("==========================");
 
-            String choice = scanner.nextLine().trim();
+            int choice = readInt("Ваш вибір: ", 1, 5);
 
             switch (choice) {
-                case "1":
+                case 1:
                     createClothes();
                     break;
-                case "2":
-                    displayClothes();
+                case 2:
+                    createPants();
                     break;
-                case "3":
-                    copyLastClothes();
+                case 3:
+                    createShirts();
                     break;
-                case "4":
-                    displayObjectCount();
+                case 4:
+                    displayAllClothes();
                     break;
-                case "5":
+                case 5:
                     running = false;
-                    System.out.println("Програму завершено.");
+                    System.out.println("Роботу програми завершено.");
                     break;
                 default:
-                    System.out.println(
-                            "Помилка! Виберіть пункт меню від 1 до 5."
-                    );
+                    System.out.println("Невідомий пункт меню.");
             }
         }
 
@@ -73,11 +71,11 @@ public class Main {
     }
 
     /**
-     * Створює новий об'єкт одягу.
+     * Створює звичайний об'єкт базового класу Clothes.
      */
-    private static void createClothes() {
+    private void createClothes() {
         try {
-            System.out.println("\n--- Створення предмета одягу ---");
+            System.out.println("\nСтворення звичайного одягу:");
 
             String name = readText("Назва: ");
             String type = readText("Тип: ");
@@ -86,10 +84,8 @@ public class Main {
             String color = readText("Колір: ");
             String brand = readText("Бренд: ");
             String material = readText("Матеріал: ");
-            int quantity = readInt("Кількість: ");
-            boolean available = readBoolean("Є в наявності (так/ні): ");
-
-            ClothingCategory category = readCategory();
+            int quantity = readInt("Кількість: ", 0, Integer.MAX_VALUE);
+            boolean available = readYesNo("Є в наявності? (так/ні): ");
 
             Clothes clothes = new Clothes(
                     name, type, size, price, color,
@@ -97,230 +93,196 @@ public class Main {
             );
 
             clothesList.add(clothes);
-            categoryList.add(category);
-            store.addClothes(category, clothes);
 
-            System.out.println("Предмет одягу успішно створено!");
-
+            System.out.println("Об'єкт Clothes успішно створено.");
         } catch (IllegalArgumentException e) {
-            System.out.println("Помилка створення: " + e.getMessage());
+            System.out.println("Помилка: " + e.getMessage());
         }
     }
 
     /**
-     * Створює копію останнього доданого об'єкта.
+     * Створює об'єкт дочірнього класу Pants.
      */
-    private static void copyLastClothes() {
-        if (clothesList.isEmpty()) {
-            System.out.println("Немає об'єктів для копіювання.");
-            return;
-        }
-
+    private void createPants() {
         try {
-            int lastIndex = clothesList.size() - 1;
+            System.out.println("\nСтворення штанів:");
 
-            Clothes original = clothesList.get(lastIndex);
-            ClothingCategory category = categoryList.get(lastIndex);
+            String name = readText("Назва: ");
+            String size = readText("Розмір: ");
+            double price = readDouble("Ціна: ");
+            String color = readText("Колір: ");
+            String brand = readText("Бренд: ");
+            String material = readText("Матеріал: ");
+            int quantity = readInt("Кількість: ", 0, Integer.MAX_VALUE);
+            boolean available = readYesNo("Є в наявності? (так/ні): ");
+            int waistSize = readInt("Обхват талії (см): ", 1, 300);
+            int length = readInt("Довжина (см): ", 1, 300);
 
-            Clothes copy = new Clothes(original);
+            Pants pants = new Pants(
+                    name, size, price, color, brand, material,
+                    quantity, available, waistSize, length
+            );
 
-            clothesList.add(copy);
-            categoryList.add(category);
-            store.addClothes(category, copy);
+            clothesList.add(pants);
 
-            System.out.println("Копію об'єкта успішно створено!");
-            System.out.println(copy);
-
+            System.out.println("Об'єкт Pants успішно створено.");
         } catch (IllegalArgumentException e) {
-            System.out.println("Помилка копіювання: " + e.getMessage());
+            System.out.println("Помилка: " + e.getMessage());
         }
     }
 
     /**
-     * Виводить усі товари за категоріями.
+     * Створює об'єкт дочірнього класу Shirts.
      */
-    private static void displayClothes() {
-        if (store.getClothesCount() == 0) {
+    private void createShirts() {
+        try {
+            System.out.println("\nСтворення сорочки:");
+
+            String name = readText("Назва: ");
+            String size = readText("Розмір: ");
+            double price = readDouble("Ціна: ");
+            String color = readText("Колір: ");
+            String brand = readText("Бренд: ");
+            String material = readText("Матеріал: ");
+            int quantity = readInt("Кількість: ", 0, Integer.MAX_VALUE);
+            boolean available = readYesNo("Є в наявності? (так/ні): ");
+            int sleeveLength = readInt("Довжина рукава (см): ", 1, 300);
+            int collarSize = readInt("Розмір коміра (см): ", 1, 100);
+
+            Shirts shirts = new Shirts(
+                    name, size, price, color, brand, material,
+                    quantity, available, sleeveLength, collarSize
+            );
+
+            clothesList.add(shirts);
+
+            System.out.println("Об'єкт Shirts успішно створено.");
+        } catch (IllegalArgumentException e) {
+            System.out.println("Помилка: " + e.getMessage());
+        }
+    }
+
+    /**
+     * Виводить усі об'єкти зі спільного списку.
+     * Демонструє поліморфізм через посилання типу Clothes.
+     */
+    private void displayAllClothes() {
+        if (clothesList.isEmpty()) {
             System.out.println("Список одягу порожній.");
             return;
         }
 
         System.out.println("\n========== СПИСОК ОДЯГУ ==========");
 
-        for (ClothingCategory category : ClothingCategory.values()) {
-            List<Clothes> items = store.getClothesByCategory(category);
+        for (int i = 0; i < clothesList.size(); i++) {
+            Clothes clothes = clothesList.get(i);
 
-            if (!items.isEmpty()) {
-                System.out.println(
-                        "\nКатегорія: " + category.getDescription()
-                );
-
-                for (int i = 0; i < items.size(); i++) {
-                    System.out.println(
-                            (i + 1) + ". " + items.get(i)
-                    );
-                }
-            }
+            System.out.println("\nОб'єкт №" + (i + 1));
+            System.out.println(clothes);
+            System.out.println("Клас об'єкта: "
+                    + clothes.getClass().getSimpleName());
         }
 
-        System.out.println(
-                "\nЗагальна кількість товарів у магазині: "
-                        + store.getClothesCount()
-        );
+        System.out.println("\nЗагальна кількість об'єктів: "
+                + clothesList.size());
     }
 
     /**
-     * Виводить кількість створених об'єктів.
-     * Демонструє використання статичного методу.
-     */
-    private static void displayObjectCount() {
-        System.out.println(
-                "Кількість створених об'єктів Clothes: "
-                        + Clothes.getObjectCount()
-        );
-    }
-
-    /**
-     * Зчитує непорожній текстовий рядок.
+     * Зчитує непорожній текст.
      *
-     * @param message повідомлення користувачу
+     * @param prompt повідомлення користувачу
      * @return введений текст
      */
-    private static String readText(String message) {
+    private String readText(String prompt) {
         while (true) {
-            System.out.print(message);
+            System.out.print(prompt);
             String value = scanner.nextLine().trim();
 
             if (!value.isEmpty()) {
                 return value;
             }
 
-            System.out.println("Помилка! Поле не може бути порожнім.");
+            System.out.println("Поле не може бути порожнім.");
         }
     }
 
     /**
-     * Зчитує додатне числове значення ціни.
+     * Зчитує додатне число.
      *
-     * @param message повідомлення користувачу
-     * @return ціна
+     * @param prompt повідомлення користувачу
+     * @return введене число
      */
-    private static double readDouble(String message) {
+    private double readDouble(String prompt) {
         while (true) {
-            System.out.print(message);
-            String value = scanner.nextLine().trim();
+            System.out.print(prompt);
 
             try {
-                double number = Double.parseDouble(
-                        value.replace(',', '.')
+                double value = Double.parseDouble(
+                        scanner.nextLine().replace(',', '.')
                 );
 
-                if (Double.isFinite(number) && number > 0) {
-                    return number;
+                if (Double.isFinite(value) && value > 0) {
+                    return value;
                 }
 
-                System.out.println(
-                        "Помилка! Ціна повинна бути додатною."
-                );
-
+                System.out.println("Число повинно бути додатним.");
             } catch (NumberFormatException e) {
-                System.out.println(
-                        "Помилка! Введіть числове значення."
-                );
+                System.out.println("Введіть коректне число.");
             }
         }
     }
 
     /**
-     * Зчитує ціле невід'ємне число.
+     * Зчитує ціле число в заданому діапазоні.
      *
-     * @param message повідомлення користувачу
-     * @return ціле число
+     * @param prompt повідомлення користувачу
+     * @param min мінімальне значення
+     * @param max максимальне значення
+     * @return введене число
      */
-    private static int readInt(String message) {
+    private int readInt(String prompt, int min, int max) {
         while (true) {
-            System.out.print(message);
-            String value = scanner.nextLine().trim();
+            System.out.print(prompt);
 
             try {
-                int number = Integer.parseInt(value);
+                int value = Integer.parseInt(scanner.nextLine());
 
-                if (number >= 0) {
-                    return number;
+                if (value >= min && value <= max) {
+                    return value;
                 }
 
                 System.out.println(
-                        "Помилка! Кількість не може бути від'ємною."
+                        "Введіть число від " + min + " до " + max + "."
                 );
-
             } catch (NumberFormatException e) {
-                System.out.println(
-                        "Помилка! Введіть ціле число."
-                );
+                System.out.println("Введіть ціле число.");
             }
         }
     }
 
     /**
-     * Зчитує логічне значення наявності товару.
+     * Зчитує відповідь про наявність товару.
      *
-     * @param message повідомлення користувачу
+     * @param prompt повідомлення користувачу
      * @return true або false
      */
-    private static boolean readBoolean(String message) {
+    private boolean readYesNo(String prompt) {
         while (true) {
-            System.out.print(message);
-            String value = scanner.nextLine().trim().toLowerCase();
+            System.out.print(prompt);
+            String answer = scanner.nextLine().trim().toLowerCase();
 
-            if (value.equals("так")) {
+            if (answer.equals("так") || answer.equals("т")
+                    || answer.equals("yes") || answer.equals("y")) {
                 return true;
             }
 
-            if (value.equals("ні")) {
+            if (answer.equals("ні") || answer.equals("н")
+                    || answer.equals("no") || answer.equals("n")) {
                 return false;
             }
 
-            System.out.println(
-                    "Помилка! Введіть 'так' або 'ні'."
-            );
-        }
-    }
-
-    /**
-     * Зчитує категорію товару через перелік enum.
-     *
-     * @return вибрана категорія
-     */
-    private static ClothingCategory readCategory() {
-        ClothingCategory[] categories = ClothingCategory.values();
-
-        while (true) {
-            System.out.println("\nВиберіть категорію одягу:");
-
-            for (int i = 0; i < categories.length; i++) {
-                System.out.println(
-                        (i + 1) + ". "
-                                + categories[i].getDescription()
-                );
-            }
-
-            System.out.print("Ваш вибір: ");
-            String value = scanner.nextLine().trim();
-
-            try {
-                int choice = Integer.parseInt(value);
-
-                if (choice >= 1 && choice <= categories.length) {
-                    return categories[choice - 1];
-                }
-
-            } catch (NumberFormatException e) {
-                // Повідомлення про помилку виводиться нижче.
-            }
-
-            System.out.println(
-                    "Помилка! Виберіть номер зі списку."
-            );
+            System.out.println("Введіть так або ні.");
         }
     }
 }
+
