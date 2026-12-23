@@ -1,10 +1,11 @@
+
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Scanner;
 
 /**
  * Головний клас програми для роботи з ієрархією одягу.
- * Демонструє наслідування, поліморфізм і використання ArrayList.
+ * Демонструє наслідування, поліморфізм, колекції та пошук об'єктів.
  */
 public class Main {
 
@@ -34,26 +35,30 @@ public class Main {
 
         boolean running = true;
 
-        System.out.println("ПРАКТИЧНА РОБОТА №9");
-        System.out.println("Ієрархія успадкування, робота з файлами");
+        System.out.println("ПРАКТИЧНА РОБОТА №10");
+        System.out.println("Пошук у колекціях");
 
         while (running) {
             System.out.println("\n========== ГОЛОВНЕ МЕНЮ ==========");
-            System.out.println("1. Створити новий об'єкт");
-            System.out.println("2. Вивести інформацію про всі об'єкти");
-            System.out.println("3. Завершити роботу");
+            System.out.println("1. Пошук об'єкта");
+            System.out.println("2. Створити новий об'єкт");
+            System.out.println("3. Вивести інформацію про всі об'єкти");
+            System.out.println("4. Завершити роботу");
             System.out.println("==================================");
 
-            int choice = readInt("Ваш вибір: ", 1, 3);
+            int choice = readInt("Ваш вибір: ", 1, 4);
 
             switch (choice) {
                 case 1:
-                    createObjectMenu();
+                    searchMenu();
                     break;
                 case 2:
-                    displayAllClothes();
+                    createObjectMenu();
                     break;
                 case 3:
+                    displayAllClothes();
+                    break;
+                case 4:
                     running = false;
                     try {
                         FileManager.saveToFile(clothesList);
@@ -70,6 +75,206 @@ public class Main {
         }
 
         scanner.close();
+    }
+
+    /**
+     * Меню пошуку об'єктів за різними критеріями.
+     */
+    private void searchMenu() {
+        boolean searching = true;
+
+        while (searching) {
+            System.out.println("\n========== МЕНЮ ПОШУКУ ==========");
+            System.out.println("1. Пошук за назвою");
+            System.out.println("2. Пошук за типом");
+            System.out.println("3. Пошук за розміром");
+            System.out.println("4. Пошук за діапазоном ціни");
+            System.out.println("0. Повернутися до головного меню");
+            System.out.println("=================================");
+
+            int choice = readInt("Ваш вибір: ", 0, 4);
+
+            switch (choice) {
+                case 1:
+                    searchByName();
+                    break;
+                case 2:
+                    searchByType();
+                    break;
+                case 3:
+                    searchBySize();
+                    break;
+                case 4:
+                    searchByPriceRange();
+                    break;
+                case 0:
+                    searching = false;
+                    System.out.println("Повернення до головного меню.");
+                    break;
+                default:
+                    System.out.println("Невідомий пункт меню.");
+            }
+        }
+    }
+
+    /**
+     * Виконує пошук об'єктів за назвою.
+     */
+    private void searchByName() {
+        String name = readText("Введіть назву для пошуку: ");
+
+        List<Clothes> results = findByName(name);
+
+        System.out.println("\nРезультати пошуку за назвою \"" + name + "\":");
+        displaySearchResults(results);
+    }
+
+    /**
+     * Повертає всі об'єкти, назва яких збігається із заданою.
+     *
+     * @param name назва для пошуку
+     * @return список знайдених об'єктів
+     */
+    private List<Clothes> findByName(String name) {
+        List<Clothes> results = new ArrayList<>();
+
+        for (Clothes clothes : clothesList) {
+            if (clothes.getName().equalsIgnoreCase(name)) {
+                results.add(clothes);
+            }
+        }
+
+        return results;
+    }
+
+    /**
+     * Виконує пошук об'єктів за типом.
+     */
+    private void searchByType() {
+        String type = readText("Введіть тип одягу для пошуку: ");
+
+        List<Clothes> results = findByType(type);
+
+        System.out.println("\nРезультати пошуку за типом \"" + type + "\":");
+        displaySearchResults(results);
+    }
+
+    /**
+     * Повертає всі об'єкти із заданим типом.
+     *
+     * @param type тип одягу для пошуку
+     * @return список знайдених об'єктів
+     */
+    private List<Clothes> findByType(String type) {
+        List<Clothes> results = new ArrayList<>();
+
+        for (Clothes clothes : clothesList) {
+            if (clothes.getType().equalsIgnoreCase(type)) {
+                results.add(clothes);
+            }
+        }
+
+        return results;
+    }
+
+    /**
+     * Виконує пошук об'єктів за розміром.
+     */
+    private void searchBySize() {
+        String size = readText("Введіть розмір для пошуку: ");
+
+        List<Clothes> results = findBySize(size);
+
+        System.out.println("\nРезультати пошуку за розміром \"" + size + "\":");
+        displaySearchResults(results);
+    }
+
+    /**
+     * Повертає всі об'єкти із заданим розміром.
+     *
+     * @param size розмір для пошуку
+     * @return список знайдених об'єктів
+     */
+    private List<Clothes> findBySize(String size) {
+        List<Clothes> results = new ArrayList<>();
+
+        for (Clothes clothes : clothesList) {
+            if (clothes.getSize().equalsIgnoreCase(size)) {
+                results.add(clothes);
+            }
+        }
+
+        return results;
+    }
+
+    /**
+     * Виконує пошук об'єктів у заданому діапазоні цін.
+     */
+    private void searchByPriceRange() {
+        double minPrice = readDouble("Введіть мінімальну ціну: ");
+        double maxPrice = readDouble("Введіть максимальну ціну: ");
+
+        if (minPrice > maxPrice) {
+            System.out.println(
+                    "Помилка: мінімальна ціна не може перевищувати максимальну."
+            );
+            return;
+        }
+
+        List<Clothes> results = findByPriceRange(minPrice, maxPrice);
+
+        System.out.println("\nРезультати пошуку за ціною від "
+                + minPrice + " до " + maxPrice + " грн:");
+
+        displaySearchResults(results);
+    }
+
+    /**
+     * Повертає всі об'єкти, ціна яких входить у заданий діапазон.
+     *
+     * @param minPrice мінімальна ціна
+     * @param maxPrice максимальна ціна
+     * @return список знайдених об'єктів
+     */
+    private List<Clothes> findByPriceRange(
+            double minPrice, double maxPrice) {
+
+        List<Clothes> results = new ArrayList<>();
+
+        for (Clothes clothes : clothesList) {
+            if (clothes.getPrice() >= minPrice
+                    && clothes.getPrice() <= maxPrice) {
+                results.add(clothes);
+            }
+        }
+
+        return results;
+    }
+
+    /**
+     * Виводить результати пошуку.
+     *
+     * @param results список знайдених об'єктів
+     */
+    private void displaySearchResults(List<Clothes> results) {
+        if (results.isEmpty()) {
+            System.out.println(
+                    "За заданими критеріями об'єктів не знайдено."
+            );
+            return;
+        }
+
+        for (int i = 0; i < results.size(); i++) {
+            Clothes clothes = results.get(i);
+
+            System.out.println("\nЗнайдений об'єкт №" + (i + 1));
+            System.out.println(clothes);
+            System.out.println("Клас об'єкта: "
+                    + clothes.getClass().getSimpleName());
+        }
+
+        System.out.println("\nКількість знайдених об'єктів: "
+                + results.size());
     }
 
     /**
